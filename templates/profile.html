@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profile - AI Portfolio Reviewer{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <section class="profile-header">
+        <h1 class="page-title">👤 Your Profile</h1>
+        <p class="page-subtitle">Manage your account settings</p>
+    </section>
+
+    <!-- Profile Card -->
+    <div class="profile-container">
+        <div class="profile-card">
+            <!-- Profile Info -->
+            <section class="info-section">
+                <h2 class="section-title">Account Information</h2>
+                
+                <div class="info-grid">
+                    <div class="info-field">
+                        <label class="info-label">Username</label>
+                        <p class="info-value">{{ user.username }}</p>
+                    </div>
+
+                    <div class="info-field">
+                        <label class="info-label">Email</label>
+                        <p class="info-value">{{ user.email }}</p>
+                    </div>
+
+                    <div class="info-field">
+                        <label class="info-label">First Name</label>
+                        <p class="info-value">{{ user.first_name|default:"Not set" }}</p>
+                    </div>
+
+                    <div class="info-field">
+                        <label class="info-label">Last Name</label>
+                        <p class="info-value">{{ user.last_name|default:"Not set" }}</p>
+                    </div>
+
+                    <div class="info-field">
+                        <label class="info-label">Member Since</label>
+                        <p class="info-value">{{ user.date_joined|date:"M d, Y" }}</p>
+                    </div>
+
+                    <div class="info-field">
+                        <label class="info-label">Last Login</label>
+                        <p class="info-value">{{ user.last_login|date:"M d, Y H:i"|default:"Never" }}</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Statistics -->
+            <section class="stats-section">
+                <h2 class="section-title">📊 Statistics</h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-number">{{ total_reports|default:0 }}</div>
+                        <p class="stat-name">Total Reports</p>
+                    </div>
+
+                    <div class="stat-box">
+                        <div class="stat-number">{{ avg_score|default:"0" }}</div>
+                        <p class="stat-name">Average Score</p>
+                    </div>
+
+                    <div class="stat-box">
+                        <div class="stat-number">{{ best_score|default:"0" }}</div>
+                        <p class="stat-name">Best Score</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Actions -->
+            <section class="actions-section">
+                <h2 class="section-title">⚙️ Actions</h2>
+                
+                <div class="actions-grid">
+                    <a href="#" class="action-link">
+                        <span class="action-icon">🔐</span>
+                        <span class="action-text">Change Password</span>
+                        <span class="action-arrow">→</span>
+                    </a>
+
+                    <a href="#" class="action-link">
+                        <span class="action-icon">✉️</span>
+                        <span class="action-text">Update Email</span>
+                        <span class="action-arrow">→</span>
+                    </a>
+
+                    <a href="{% url 'resumes:dashboard' %}" class="action-link">
+                        <span class="action-icon">📊</span>
+                        <span class="action-text">View All Reports</span>
+                        <span class="action-arrow">→</span>
+                    </a>
+
+                    <a href="{% url 'resumes:upload' %}" class="action-link">
+                        <span class="action-icon">📤</span>
+                        <span class="action-text">Upload New Resume</span>
+                        <span class="action-arrow">→</span>
+                    </a>
+                </div>
+            </section>
+
+            <!-- Danger Zone -->
+            <section class="danger-section">
+                <h2 class="section-title">🚨 Danger Zone</h2>
+                
+                <div class="danger-box">
+                    <div class="danger-content">
+                        <h3>Logout</h3>
+                        <p>Sign out of your account</p>
+                    </div>
+                    <a href="{% url 'users:logout' %}" class="btn btn-danger">Logout</a>
+                </div>
+
+                <div class="danger-box">
+                    <div class="danger-content">
+                        <h3>Delete Account</h3>
+                        <p>Permanently delete your account and all data</p>
+                    </div>
+                    <button class="btn btn-danger" onclick="deleteAccount()">Delete Account</button>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<script>
+function deleteAccount() {
+    if (confirm('Are you sure? This action cannot be undone. All your data will be permanently deleted.')) {
+        if (confirm('This is your last chance. Are you absolutely sure?')) {
+            // This would be handled by an AJAX call or form submission
+            console.log('Account deletion requested');
+        }
+    }
+}
+</script>
+{% endblock %}

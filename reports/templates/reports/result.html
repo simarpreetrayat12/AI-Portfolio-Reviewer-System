@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Analysis Results - AI Portfolio Reviewer{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <section class="result-header">
+        <h1 class="page-title">📊 Your Portfolio Analysis</h1>
+        <p class="page-subtitle">Report for: <strong>{{ report.job_role }}</strong></p>
+    </section>
+
+    <!-- Overall Score Card -->
+    <section class="score-section">
+        <div class="overall-score-card">
+            <div class="score-display">
+                <div class="score-circle score-{% if report.score >= 80 %}excellent{% elif report.score >= 60 %}good{% else %}potential{% endif %}" style="--score-percent: {{ report.score }}%;">
+                    <div class="score-inner">
+                        <span class="score-value">{{ report.score }}</span>
+                        <span class="score-max">/100</span>
+                    </div>
+                </div>
+            </div>
+            <div class="score-info">
+                <h2>Overall Compatibility Score</h2>
+                <p class="score-level">Level: <span class="level-badge">{{ report.level }}</span></p>
+                <p class="score-description">
+                    {% if report.score >= 80 %}
+                        Excellent match! Your profile is very well-suited for this role.
+                    {% elif report.score >= 60 %}
+                        Good match! With some improvements, you'll be highly competitive.
+                    {% else %}
+                        Potential match. Focus on the suggestions below to strengthen your profile.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="quick-stats">
+            <div class="stat-card">
+                <div class="stat-icon">✓</div>
+                <div class="stat-content">
+                    <p class="stat-label">Skills Found</p>
+                    <p class="stat-value">{{ skills_found_count|default:0 }}</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⚠️</div>
+                <div class="stat-content">
+                    <p class="stat-label">Skills Missing</p>
+                    <p class="stat-value">{{ skills_missing_count|default:0 }}</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💪</div>
+                <div class="stat-content">
+                    <p class="stat-label">Strengths</p>
+                    <p class="stat-value">{{ strengths_count|default:0 }}</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🔧</div>
+                <div class="stat-content">
+                    <p class="stat-label">Improvements</p>
+                    <p class="stat-value">{{ improvements_count|default:0 }}</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Details Grid -->
+    <div class="results-grid">
+        <!-- Skills Found -->
+        <section class="result-card success">
+            <div class="card-header">
+                <h3 class="card-title">✓ Skills Found</h3>
+                <span class="card-count">{{ skills_found_count|default:0 }}</span>
+            </div>
+            <div class="card-content">
+                {% if skills_found %}
+                    <div class="skills-list">
+                        {% for skill in skills_found %}
+                            <span class="skill-tag success">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="empty-text">No skills data available yet</p>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- Skills Missing -->
+        <section class="result-card warning">
+            <div class="card-header">
+                <h3 class="card-title">⚠️ Skills Missing</h3>
+                <span class="card-count">{{ skills_missing_count|default:0 }}</span>
+            </div>
+            <div class="card-content">
+                {% if skills_missing %}
+                    <div class="skills-list">
+                        {% for skill in skills_missing %}
+                            <span class="skill-tag warning">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                    <p class="help-text">Consider learning these skills to improve your candidacy</p>
+                {% else %}
+                    <p class="empty-text">No missing skills - Excellent!</p>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- Strengths -->
+        <section class="result-card success">
+            <div class="card-header">
+                <h3 class="card-title">💪 Your Strengths</h3>
+                <span class="card-count">{{ strengths_count|default:0 }}</span>
+            </div>
+            <div class="card-content">
+                {% if strengths %}
+                    <ul class="list">
+                        {% for strength in strengths %}
+                            <li class="list-item">{{ strength }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="empty-text">No strength data available</p>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- Weaknesses -->
+        <section class="result-card danger">
+            <div class="card-header">
+                <h3 class="card-title">⚠️ Areas to Improve</h3>
+                <span class="card-count">{{ improvements_count|default:0 }}</span>
+            </div>
+            <div class="card-content">
+                {% if weaknesses %}
+                    <ul class="list">
+                        {% for weakness in weaknesses %}
+                            <li class="list-item">{{ weakness }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="empty-text">No improvement areas identified</p>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- Suggestions -->
+        <section class="result-card info">
+            <div class="card-header">
+                <h3 class="card-title">💡 Recommendations</h3>
+            </div>
+            <div class="card-content">
+                {% if suggestions %}
+                    <ol class="list">
+                        {% for suggestion in suggestions %}
+                            <li class="list-item">{{ suggestion }}</li>
+                        {% endfor %}
+                    </ol>
+                {% else %}
+                    <p class="empty-text">No recommendations available</p>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- Career Roadmap -->
+        <section class="result-card roadmap">
+            <div class="card-header">
+                <h3 class="card-title">🗺️ Career Roadmap</h3>
+            </div>
+            <div class="card-content">
+                {% if roadmap %}
+                    <div class="roadmap-container">
+                        {% for step in roadmap %}
+                            <div class="roadmap-step">
+                                <div class="roadmap-marker">{{ forloop.counter }}</div>
+                                <div class="roadmap-content">
+                                    <h4>{{ step.title }}</h4>
+                                    <p>{{ step.description }}</p>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="empty-text">No roadmap available</p>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+
+    <!-- Action Buttons -->
+    <section class="result-actions">
+        <a href="{% url 'resumes:upload' %}" class="btn btn-primary btn-large">📤 Analyze Another Resume</a>
+        <a href="{% url 'resumes:dashboard' %}" class="btn btn-secondary btn-large">📊 Back to Dashboard</a>
+        <button class="btn btn-tertiary btn-large" onclick="window.print()">🖨️ Print Report</button>
+    </section>
+</div>
+
+<style>
+    @media print {
+        .navbar, .footer, .result-actions {
+            display: none;
+        }
+    }
+</style>
+{% endblock %}

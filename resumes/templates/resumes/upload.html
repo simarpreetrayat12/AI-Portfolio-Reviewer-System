@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Upload Resume - AI Portfolio Reviewer{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <section class="upload-header">
+        <h1 class="page-title">📤 Upload Your Resume</h1>
+        <p class="page-subtitle">Get instant AI-powered feedback on your resume</p>
+    </section>
+
+    <!-- Upload Form -->
+    <section class="upload-section">
+        <div class="upload-card">
+            <form method="post" enctype="multipart/form-data" class="form" id="uploadForm">
+                {% csrf_token %}
+
+                <!-- File Upload -->
+                <div class="form-group">
+                    <label class="form-label">Upload Resume (PDF Only) 📄</label>
+                    <div class="file-upload-box" id="fileUploadBox">
+                        <div class="file-upload-icon">📎</div>
+                        <p class="file-upload-text">Drag and drop your PDF here</p>
+                        <p class="file-upload-subtext">or</p>
+                        <input type="file" id="id_file" name="file" class="file-input" 
+                               accept=".pdf" required onchange="updateFileName(this)">
+                        <button type="button" class="btn btn-secondary" onclick="document.getElementById('id_file').click();">
+                            Browse Files
+                        </button>
+                    </div>
+                    <p class="file-info" id="fileInfo"></p>
+                    {% if form.file.errors %}
+                        <span class="form-error">{{ form.file.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <!-- Job Role Input -->
+                <div class="form-group">
+                    <label for="id_job_role" class="form-label">Target Job Role 🎯</label>
+                    <input type="text" id="id_job_role" name="job_role" class="form-input"
+                           placeholder="e.g., Python Developer, Data Scientist, Frontend Engineer"
+                           required value="{{ form.job_role.value|default:'' }}">
+                    <p class="form-help">Enter the position you're applying for (this helps our AI provide better feedback)</p>
+                    {% if form.job_role.errors %}
+                        <span class="form-error">{{ form.job_role.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <!-- Submit Button -->
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary btn-full btn-large" id="submitBtn">
+                        ⚡ Analyze Resume
+                    </button>
+                </div>
+            </form>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="loading-state" style="display: none;">
+                <div class="spinner"></div>
+                <p>Analyzing your resume with AI...</p>
+                <p class="loading-subtext">This usually takes 10-30 seconds</p>
+            </div>
+        </div>
+
+        <!-- Info Cards -->
+        <div class="info-grid">
+            <div class="info-card">
+                <h3>✅ What We Analyze</h3>
+                <ul>
+                    <li>Technical skills match</li>
+                    <li>Experience relevance</li>
+                    <li>Education alignment</li>
+                    <li>Achievement impact</li>
+                </ul>
+            </div>
+
+            <div class="info-card">
+                <h3>📊 What You Get</h3>
+                <ul>
+                    <li>Overall compatibility score</li>
+                    <li>Skill gap analysis</li>
+                    <li>Strengths & weaknesses</li>
+                    <li>Improvement suggestions</li>
+                </ul>
+            </div>
+
+            <div class="info-card">
+                <h3>⏱️ Time Requirements</h3>
+                <ul>
+                    <li>Analysis time: 10-30 seconds</li>
+                    <li>Results saved: Forever</li>
+                    <li>Compare reports: Unlimited</li>
+                    <li>Premium features: Coming soon</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Requirements -->
+    <section class="requirements-section">
+        <h2 class="section-title">📋 Requirements</h2>
+        <div class="requirements-grid">
+            <div class="req-item">
+                <div class="req-icon">✓</div>
+                <p><strong>Format:</strong> PDF files only</p>
+            </div>
+            <div class="req-item">
+                <div class="req-icon">✓</div>
+                <p><strong>Size:</strong> Max 10MB</p>
+            </div>
+            <div class="req-item">
+                <div class="req-icon">✓</div>
+                <p><strong>Content:</strong> Readable text (not image-based)</p>
+            </div>
+            <div class="req-item">
+                <div class="req-icon">✓</div>
+                <p><strong>Job Role:</strong> Clear and specific</p>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+// Drag and drop functionality
+const fileUploadBox = document.getElementById('fileUploadBox');
+const fileInput = document.getElementById('id_file');
+const fileInfo = document.getElementById('fileInfo');
+const uploadForm = document.getElementById('uploadForm');
+const submitBtn = document.getElementById('submitBtn');
+const loadingState = document.getElementById('loadingState');
+
+// Drag over
+fileUploadBox.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    fileUploadBox.style.borderColor = '#3b82f6';
+    fileUploadBox.style.backgroundColor = '#f0f9ff';
+});
+
+// Drag leave
+fileUploadBox.addEventListener('dragleave', (e) => {
+    e.preventDefault();
+    fileUploadBox.style.borderColor = '#e5e7eb';
+    fileUploadBox.style.backgroundColor = '#ffffff';
+});
+
+// Drop
+fileUploadBox.addEventListener('drop', (e) => {
+    e.preventDefault();
+    fileUploadBox.style.borderColor = '#e5e7eb';
+    fileUploadBox.style.backgroundColor = '#ffffff';
+    
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+        fileInput.files = files;
+        updateFileName(fileInput);
+    }
+});
+
+function updateFileName(input) {
+    if (input.files && input.files[0]) {
+        const file = input.files[0];
+        fileInfo.textContent = `✓ Selected: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)}MB)`;
+        fileInfo.style.color = '#10b981';
+    }
+}
+
+// Show loading state on submit
+uploadForm.addEventListener('submit', function(e) {
+    const jobRole = document.getElementById('id_job_role').value;
+    if (!jobRole.trim()) {
+        e.preventDefault();
+        alert('Please enter a job role');
+        return;
+    }
+    
+    uploadForm.style.display = 'none';
+    loadingState.style.display = 'flex';
+});
+</script>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - AI Portfolio Reviewer{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Welcome Section -->
+    <section class="dashboard-header">
+        <div class="welcome-box">
+            <h1 class="welcome-title">👋 Welcome, {{ user.first_name|default:user.username }}!</h1>
+            <p class="welcome-subtitle">Your portfolio analysis dashboard</p>
+        </div>
+    </section>
+
+    <!-- Quick Actions -->
+    <section class="quick-actions">
+        <div class="action-card primary">
+            <div class="action-icon">📤</div>
+            <h3>Upload Resume</h3>
+            <p>Get instant AI analysis of your resume</p>
+            <a href="{% url 'resumes:upload' %}" class="btn btn-primary btn-full">Upload Now</a>
+        </div>
+
+        <div class="action-card secondary">
+            <div class="action-icon">📊</div>
+            <h3>View Results</h3>
+            <p>Check your latest analysis results</p>
+            {% if latest_report %}
+                <a href="{% url 'reports:result' report_id=latest_report.id %}" class="btn btn-secondary btn-full">View Latest</a>
+            {% else %}
+                <button class="btn btn-secondary btn-full" disabled>No Reports Yet</button>
+            {% endif %}
+        </div>
+
+        <div class="action-card tertiary">
+            <div class="action-icon">👤</div>
+            <h3>Profile</h3>
+            <p>Manage your account settings</p>
+            <a href="{% url 'users:profile' %}" class="btn btn-tertiary btn-full">Go to Profile</a>
+        </div>
+    </section>
+
+    <!-- Recent Reports -->
+    <section class="reports-section">
+        <h2 class="section-title">📊 Your Reports</h2>
+
+        {% if reports %}
+            <div class="reports-table">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Job Role</th>
+                            <th>Score</th>
+                            <th>Level</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for report in reports %}
+                        <tr>
+                            <td>{{ report.created_at|date:"M d, Y" }}</td>
+                            <td>{{ report.job_role }}</td>
+                            <td>
+                                <span class="score-badge score-{% if report.score >= 80 %}excellent{% elif report.score >= 60 %}good{% else %}potential{% endif %}">
+                                    {{ report.score }}/100
+                                </span>
+                            </td>
+                            <td>{{ report.level }}</td>
+                            <td>
+                                <a href="{% url 'reports:result' report_id=report.id %}" class="btn btn-small btn-primary">View</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">📭</div>
+                <h3>No Reports Yet</h3>
+                <p>Upload your first resume to get started with AI analysis!</p>
+                <a href="{% url 'resumes:upload' %}" class="btn btn-primary">Upload Resume</a>
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- Tips Section -->
+    <section class="tips-section">
+        <h2 class="section-title">💡 Tips for Better Results</h2>
+        <div class="tips-grid">
+            <div class="tip-card">
+                <h3>📝 Clear Content</h3>
+                <p>Use clear, concise language in your resume. Avoid jargon and keep it professional.</p>
+            </div>
+            <div class="tip-card">
+                <h3>🎯 Match Job Description</h3>
+                <p>Tailor your resume to match the job description. Include relevant keywords.</p>
+            </div>
+            <div class="tip-card">
+                <h3>✨ Highlight Achievements</h3>
+                <p>Focus on measurable achievements rather than just listing responsibilities.</p>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
